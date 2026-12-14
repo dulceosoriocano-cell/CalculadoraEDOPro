@@ -1,0 +1,37 @@
+name: Compilar para macOS
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-mac:
+    runs-on: macos-latest
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Instalar dependencias
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install sympy pyinstaller
+
+      - name: Compilar aplicación .app
+        run: |
+          python3 -m PyInstaller --windowed --noconfirm --clean --name "CalculadoraEDOPro" av10.py
+
+      - name: Empaquetar .app conservando permisos de macOS
+        run: |
+          ditto -c -k --sequesterRsrc --keepParent dist/CalculadoraEDOPro.app dist/CalculadoraEDOPro-macOS.zip
+
+      - name: Subir ejecutable de macOS
+        uses: actions/upload-artifact@v4
+        with:
+          name: CalculadoraEDOPro-macOS
+          path: dist/CalculadoraEDOPro-macOS.zip
